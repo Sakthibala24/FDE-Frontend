@@ -80,14 +80,8 @@ export function Hero() {
               Explore Programs
               <ArrowRight className="w-5 h-5" />
             </Link>
-            <Link 
-              href="/apply" 
-              className="border-2 border-white text-white hover:bg-white hover:text-black px-8 py-4 rounded-full font-semibold text-lg transition-all active:scale-95"
-            >
-              Apply Now
-            </Link>
             <button 
-              className="text-muted-foreground hover:text-white px-6 py-4 flex items-center gap-2 font-medium transition-colors"
+              className="border-2 border-white/60 text-white hover:bg-white hover:text-black px-8 py-4 rounded-full font-semibold text-lg transition-all active:scale-95 flex items-center gap-2"
             >
               <Download className="w-5 h-5" />
               Download Brochure

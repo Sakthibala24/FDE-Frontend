@@ -15,7 +15,6 @@ import { LearningTimeline } from '@/components/sections/LearningTimeline';
 import { EnterpriseProjects } from '@/components/sections/EnterpriseProjects';
 import { CareerRoadmaps } from '@/components/sections/CareerRoadmaps';
 import { SalaryGrowth } from '@/components/sections/SalaryGrowth';
-import { PlacementSupport } from '@/components/sections/PlacementSupport';
 import { SuccessStories } from '@/components/sections/SuccessStories';
 import { Certification } from '@/components/sections/Certification';
 import { FAQ } from '@/components/sections/FAQ';
@@ -47,7 +46,6 @@ export function HomePage() {
         <EnterpriseProjects />
         <CareerRoadmaps />
         <SalaryGrowth />
-        <PlacementSupport />
         <SuccessStories />
         <Certification />
         <FAQ />

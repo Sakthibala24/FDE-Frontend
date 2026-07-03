@@ -1,20 +1,35 @@
 import { motion, useInView } from 'framer-motion';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-const PHASES = [
-  { label: 'Orientation & Discovery',   cols: [1, 3], row: 1, months: 'Month 1–2' },
-  { label: 'Technical Core Labs',       cols: [2, 5], row: 2, months: 'Month 2–5' },
-  { label: 'Business & Consulting',     cols: [3, 6], row: 3, months: 'Month 3–6' },
-  { label: 'Simulated Projects',        cols: [5, 8], row: 4, months: 'Month 5–8' },
-  { label: 'Client Residency',          cols: [7, 9], row: 5, months: 'Month 7–9' },
-  { label: 'Capstone & Certification',  cols: [9, 10], row: 6, months: 'Month 9' },
+const COHORT_CALENDAR = [
+  { month: 'January 2025', batch: 'Cohort 12', spots: 12, type: 'Senior FDE', status: 'Open' },
+  { month: 'March 2025',   batch: 'Cohort 13', spots: 8,  type: 'Junior FDE', status: 'Open' },
+  { month: 'April 2025',   batch: 'Cohort 14', spots: 5,  type: 'Solutions Architect', status: 'Limited' },
+  { month: 'June 2025',    batch: 'Cohort 15', spots: 15, type: 'Senior FDE', status: 'Open' },
+  { month: 'August 2025',  batch: 'Cohort 16', spots: 10, type: 'Junior FDE', status: 'Upcoming' },
+  { month: 'October 2025', batch: 'Cohort 17', spots: 12, type: 'Senior FDE', status: 'Upcoming' },
 ];
 
-const TOTAL_COLS = 9;
+const statusColors: Record<string, string> = {
+  'Open': 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+  'Limited': 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+  'Upcoming': 'bg-blue-500/20 text-blue-400 border-blue-500/30',
+};
+
+const typeColors: Record<string, string> = {
+  'Senior FDE': '#E56A1A',
+  'Junior FDE': '#3b82f6',
+  'Solutions Architect': '#8b5cf6',
+};
 
 export function LearningTimeline() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-100px' });
+  const [calView, setCalView] = useState(0);
+
+  const visibleCohorts = COHORT_CALENDAR.slice(calView, calView + 3);
 
   return (
     <section ref={ref} className="py-32 bg-[#0F0F10]">
@@ -23,122 +38,97 @@ export function LearningTimeline() {
           initial={{ opacity: 0, y: 20 }}
           animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-4"
+          className="text-center mb-12"
         >
-          <h2 className="text-primary font-semibold tracking-wide uppercase mb-3">Program Structure</h2>
-          <h3 className="text-4xl md:text-5xl font-display font-bold text-white mb-4">Program Timeline</h3>
+          <h2 className="text-primary font-semibold tracking-wide uppercase mb-3">Upcoming Cohorts</h2>
+          <h3 className="text-4xl md:text-5xl font-display font-bold text-white mb-4">Curriculum Calendar</h3>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            A carefully sequenced 9-month journey from discovery to certified deployment.
+            Filter by level and register for upcoming live sessions with FDE mentors.
           </p>
         </motion.div>
 
-        {/* Month labels */}
+        {/* Curriculum Calendar */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={inView ? { opacity: 1 } : { opacity: 0 }}
-          transition={{ duration: 0.4, delay: 0.2 }}
-          className="mt-16 mb-4 hidden md:grid"
-          style={{ gridTemplateColumns: `repeat(${TOTAL_COLS}, 1fr)` }}
+          initial={{ opacity: 0, y: 30 }}
+          animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="glass-card rounded-3xl p-8 border border-border/30"
         >
-          {Array.from({ length: TOTAL_COLS }).map((_, i) => (
-            <div key={i} className="text-center text-xs text-muted-foreground font-semibold uppercase tracking-widest">
-              M{i + 1}
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                <CalendarDays className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-xl font-display font-bold text-white">Cohort Start Dates</h4>
+                <p className="text-sm text-muted-foreground">Reserve your seat for the next intake</p>
+              </div>
             </div>
-          ))}
-        </motion.div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setCalView(v => Math.max(0, v - 1))}
+                disabled={calView === 0}
+                className={cn("w-8 h-8 rounded-full border border-border/50 flex items-center justify-center transition-colors",
+                  calView === 0 ? "text-muted-foreground/30 cursor-not-allowed" : "text-white hover:border-primary/50 hover:text-primary")}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setCalView(v => Math.min(COHORT_CALENDAR.length - 3, v + 1))}
+                disabled={calView >= COHORT_CALENDAR.length - 3}
+                className={cn("w-8 h-8 rounded-full border border-border/50 flex items-center justify-center transition-colors",
+                  calView >= COHORT_CALENDAR.length - 3 ? "text-muted-foreground/30 cursor-not-allowed" : "text-white hover:border-primary/50 hover:text-primary")}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
 
-        {/* Gantt grid */}
-        <div className="relative hidden md:block rounded-2xl overflow-hidden border border-border/30 bg-black/30 backdrop-blur-sm">
-          {/* Dashed vertical column lines */}
-          <div
-            className="absolute inset-0 grid pointer-events-none"
-            style={{ gridTemplateColumns: `repeat(${TOTAL_COLS}, 1fr)` }}
-          >
-            {Array.from({ length: TOTAL_COLS }).map((_, i) => (
-              <div
-                key={i}
-                className="border-r border-dashed border-white/10"
-                style={{ height: '100%' }}
-              />
+          <div className="grid md:grid-cols-3 gap-4">
+            {visibleCohorts.map((cohort, idx) => (
+              <motion.div
+                key={calView + idx}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.08 }}
+                className="rounded-2xl border border-border/40 p-5 bg-white/5 hover:border-primary/30 hover:-translate-y-1 transition-all duration-300 group"
+              >
+                <div className="flex items-start justify-between mb-3">
+                  <div
+                    className="w-3 h-3 rounded-full mt-1 flex-shrink-0"
+                    style={{ backgroundColor: typeColors[cohort.type] || '#E56A1A' }}
+                  />
+                  <span className={cn("text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full border", statusColors[cohort.status])}>
+                    {cohort.status}
+                  </span>
+                </div>
+                <div className="text-white font-bold text-lg">{cohort.month}</div>
+                <div className="text-xs text-muted-foreground mt-1 mb-3">{cohort.batch}</div>
+                <div
+                  className="text-xs font-semibold px-2 py-1 rounded-lg inline-block"
+                  style={{ backgroundColor: `${typeColors[cohort.type] || '#E56A1A'}20`, color: typeColors[cohort.type] || '#E56A1A' }}
+                >
+                  {cohort.type}
+                </div>
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">{cohort.spots} seats remaining</span>
+                  <button className="text-xs text-primary font-semibold hover:underline">Reserve →</button>
+                </div>
+              </motion.div>
             ))}
           </div>
 
-          {/* Phase rows */}
-          <div className="relative py-4 flex flex-col gap-2 px-0">
-            {PHASES.map((phase, i) => {
-              const colStart = phase.cols[0];
-              const colEnd   = phase.cols[1];
-              const colSpan  = colEnd - colStart;
-
-              const leftPct  = ((colStart - 1) / TOTAL_COLS) * 100;
-              const widthPct = (colSpan / TOTAL_COLS) * 100;
-
-              return (
-                <div key={i} className="relative h-14 flex items-center">
-                  <motion.div
-                    initial={{ scaleX: 0, opacity: 0 }}
-                    animate={inView ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
-                    transition={{ duration: 0.55, delay: 0.3 + i * 0.12, ease: 'easeOut' }}
-                    style={{
-                      position: 'absolute',
-                      left: `${leftPct}%`,
-                      width: `${widthPct}%`,
-                      originX: 0,
-                    }}
-                    className="group"
-                  >
-                    <div className="relative h-11 rounded-lg bg-primary flex items-center px-4 shadow-[0_0_20px_rgba(229,106,26,0.35)] hover:shadow-[0_0_30px_rgba(229,106,26,0.55)] hover:brightness-110 transition-all duration-300 cursor-default overflow-hidden">
-                      {/* Shimmer overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
-                      <span className="text-white font-bold text-sm tracking-wide whitespace-nowrap relative z-10 drop-shadow">
-                        {phase.label}
-                      </span>
-                    </div>
-                  </motion.div>
-                </div>
-              );
-            })}
+          {/* Color legend */}
+          <div className="mt-6 flex flex-wrap items-center gap-4 pt-4 border-t border-border/30">
+            {Object.entries(typeColors).map(([type, color]) => (
+              <div key={type} className="flex items-center gap-2">
+                <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
+                <span className="text-xs text-muted-foreground">{type}</span>
+              </div>
+            ))}
           </div>
-        </div>
-
-        {/* Mobile: vertical list */}
-        <div className="md:hidden flex flex-col gap-4 mt-8">
-          {PHASES.map((phase, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, x: -20 }}
-              animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: -20 }}
-              transition={{ duration: 0.45, delay: 0.15 + i * 0.1 }}
-              className="flex items-center gap-4 group"
-            >
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-[0_0_12px_rgba(229,106,26,0.4)] group-hover:scale-110 transition-transform">
-                {i + 1}
-              </div>
-              <div>
-                <div className="text-white font-bold">{phase.label}</div>
-                <div className="text-primary text-sm font-medium">{phase.months}</div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Legend */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-          transition={{ duration: 0.4, delay: 1.1 }}
-          className="mt-8 hidden md:flex items-center justify-center gap-8 flex-wrap"
-        >
-          {PHASES.map((phase, i) => (
-            <div key={i} className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-sm bg-primary opacity-80" />
-              <span className="text-xs text-muted-foreground font-medium">
-                <span className="text-white/70 font-semibold">{i + 1}.</span> {phase.label}{' '}
-                <span className="text-primary">({phase.months})</span>
-              </span>
-            </div>
-          ))}
         </motion.div>
+
       </div>
     </section>
   );

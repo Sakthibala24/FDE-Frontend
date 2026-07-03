@@ -1,7 +1,6 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { Check, Minus } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 export function ProgramComparison() {
   const ref = useRef(null);
@@ -37,11 +36,19 @@ export function ProgramComparison() {
                 <th className="p-6 text-center w-1/4 bg-[#202229] rounded-t-2xl border-b border-border">
                   <div className="text-xl font-bold text-white">Junior FDE</div>
                 </th>
-                <th className="p-6 text-center w-1/4 bg-primary/10 border-t-2 border-l border-r border-primary rounded-t-2xl relative">
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                    Recommended
+                {/* Senior FDE - recommended column with badge above */}
+                <th className="p-0 text-center w-1/4 relative">
+                  {/* Badge sits above the table header, outside the cell */}
+                  <div className="flex flex-col">
+                    <div className="flex justify-center pb-1">
+                      <span className="bg-primary text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider whitespace-nowrap">
+                        Recommended
+                      </span>
+                    </div>
+                    <div className="p-6 bg-primary/10 border-t-2 border-l border-r border-primary rounded-t-2xl">
+                      <div className="text-xl font-bold text-primary">Senior FDE</div>
+                    </div>
                   </div>
-                  <div className="text-xl font-bold text-primary">Senior FDE</div>
                 </th>
                 <th className="p-6 text-center w-1/4 bg-[#202229] rounded-t-2xl border-b border-border">
                   <div className="text-xl font-bold text-white">Solutions Architect</div>
